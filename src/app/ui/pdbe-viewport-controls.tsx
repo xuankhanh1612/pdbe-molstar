@@ -5,8 +5,26 @@ import { PluginCustomState } from '../plugin-custom-state';
 
 export class PDBeViewportControls extends ViewportControls {
     render() {
-        const initParams = PluginCustomState(this.plugin).initParams;
-        const showPDBeLink = initParams?.moleculeId && initParams?.pdbeLink && !initParams?.superposition;
+        const customeState: any = this.plugin.customState;
+        let showPDBeLink = false;
+        let showControlToggle = true;
+        let showControlInfo = true;
+        if(customeState && customeState.initParams && customeState.initParams.moleculeId && customeState.initParams.pdbeLink) showPDBeLink = true;
+        if(customeState && customeState.initParams && customeState.initParams.superposition) showPDBeLink = false;
+        if(customeState && customeState.initParams && customeState.initParams.hideCanvasControls && customeState.initParams.hideCanvasControls.indexOf('controlToggle') > -1) showControlToggle = false;
+        if(customeState && customeState.initParams && customeState.initParams.hideCanvasControls && customeState.initParams.hideCanvasControls.indexOf('controlInfo') > -1) showControlInfo = false;
+        const bgColor = this.isBlack(customeState) ? '#fff' : '#555';
+        const pdbeLink: any = {
+            parentStyle: { width: 'auto' },
+            containerStyle: { position:'absolute', right: '10px', top: '10px' },
+            style: { display: 'inline-block', fontSize: '14px', color: bgColor, borderBottom: 'none', cursor: 'pointer', textDecoration: 'none' },
+            pdbeImg: {
+                src: 'https://www.ebi.ac.uk/pdbe/entry/static/images/logos/PDBe/logo_T_64.png',
+                alt: 'PDBe logo',
+                style: { height: '12px', width: '12px', border:0, position: 'absolute', margin: '4px 0 0 -13px' }
+            }
+        };
+        let vwpBtnsTopMargin = { marginTop: '22px' };
 
         return <>
             {showPDBeLink &&
@@ -22,6 +40,20 @@ export class PDBeViewportControls extends ViewportControls {
                             </a>
                         </div>
                     </div>
+                    <div>
+                        <div className='msp-semi-transparent-background' />
+                        {this.icon(CameraOutlinedSvg, this.toggleScreenshotExpanded, 'Screenshot / State Snapshot', this.state.isScreenshotExpanded)}
+                    </div>
+                    <div>
+                        <div className='msp-semi-transparent-background' />
+                        {showControlToggle && this.icon(BuildOutlinedSvg, this.toggleControls, 'Toggle Controls Panel', this.plugin.layout.state.showControls)}
+                        {this.plugin.config.get(PluginConfig.Viewport.ShowExpand) && this.icon(FullscreenSvg, this.toggleExpanded, 'Toggle Expanded Viewport', this.plugin.layout.state.isExpanded)}
+                        {showControlInfo && this.icon(TuneSvg, this.toggleSettingsExpanded, 'Settings / Controls Info', this.state.isSettingsExpanded)}
+                    </div>
+                    {this.plugin.config.get(PluginConfig.Viewport.ShowSelectionMode) && <div>
+                        <div className='msp-semi-transparent-background' />
+                        <ToggleSelectionModeButton />
+                    </div>}
                 </div>
             }
             <div className={showPDBeLink ? 'pdbemolstar-viewport-controls-shifted' : 'pdbemolstar-viewport-controls-normal'}>
