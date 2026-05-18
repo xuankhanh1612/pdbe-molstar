@@ -33,10 +33,10 @@ import { SuperpostionViewport } from './ui/superposition-viewport';
 import { AfConfidenceScore } from './af-confidence/behavior';
 // import { AFConfidenceComponentControls } from './ui/af-confidence-controls'
 
-require('Molstar/mol-plugin-ui/skin/dark.scss');
+export * from './viewer';
+import { PDBeMolstarPlugin } from './viewer';
 
-// Override carbon by chain-id theme default
-ElementSymbolColorThemeParams.carbonByChainId.defaultValue = false;
+import './styles/pdbe-molstar-dark.scss';
 
 class PDBeMolstarPlugin {
 

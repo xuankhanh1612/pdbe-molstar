@@ -1,21 +1,9 @@
-import * as React from 'react';
-import { PluginConfig } from 'Molstar/mol-plugin/config';
-import { ControlGroup } from 'Molstar/mol-plugin-ui/controls/common';
-import { ToggleSelectionModeButton } from 'Molstar/mol-plugin-ui/structure/selection';
-import { DownloadScreenshotControls } from './pdbe-screenshot-controls';
-import { SimpleSettingsControl } from 'Molstar/mol-plugin-ui/viewport/simple-settings';
-import { ViewportControls } from 'Molstar/mol-plugin-ui/viewport';
-import { AutorenewSvg, CameraOutlinedSvg, BuildOutlinedSvg, FullscreenSvg, TuneSvg, CloseSvg } from 'Molstar/mol-plugin-ui/controls/icons';
+import { Button } from 'molstar/lib/mol-plugin-ui/controls/common';
+import { ViewportControls } from 'molstar/lib/mol-plugin-ui/viewport';
+import { PluginCustomState } from '../plugin-custom-state';
+
 
 export class PDBeViewportControls extends ViewportControls {
-    isBlack(customeState: any): boolean{
-        if(customeState && customeState.initParams && customeState.initParams.bgColor){
-            const color = customeState.initParams.bgColor;
-            if(color.r === 0 && color.g === 0 && color.b === 0) return true;
-        }
-        return false;
-    }
-
     render() {
         const customeState: any = this.plugin.customState;
         let showPDBeLink = false;
@@ -39,17 +27,18 @@ export class PDBeViewportControls extends ViewportControls {
         let vwpBtnsTopMargin = { marginTop: '22px' };
 
         return <>
-            { showPDBeLink && <div style={pdbeLink.containerStyle}>
-                <a className='msp-pdbe-link' style={pdbeLink.style} target="_blank" href={`https://pdbe.org/${customeState.initParams.moleculeId}`}>
-                    <img src={pdbeLink.pdbeImg.src} alt={pdbeLink.pdbeImg.alt} style={pdbeLink.pdbeImg.style} />
-                    {customeState.initParams.moleculeId}
-                </a>
-            </div> }
-            <div className={'msp-viewport-controls'} onMouseMove={this.onMouseMove} style={showPDBeLink ? vwpBtnsTopMargin : void 0}>
-                <div className='msp-viewport-controls-buttons'>
-                    <div>
-                        <div className='msp-semi-transparent-background' />
-                        {this.icon(AutorenewSvg, this.resetCamera, 'Reset Camera')}
+            {showPDBeLink &&
+                <div className='msp-viewport-controls'>
+                    <div className='msp-viewport-controls-buttons'>
+                        <div className='pdbemolstar-pdbe-link-box'>
+                            <div className='msp-semi-transparent-background' />
+                            <a target='_blank' href={`https://pdbe.org/${initParams!.moleculeId}`} style={{ textDecoration: 'none', color: 'initial' }}>
+                                <Button className='msp-btn-link-toggle-on pdbemolstar-pdbe-link' title='Go to PDBe Pages'>
+                                    <div className='pdbemolstar-pdbe-logo'><PDBeLogo /></div>
+                                    {initParams!.moleculeId}
+                                </Button>
+                            </a>
+                        </div>
                     </div>
                     <div>
                         <div className='msp-semi-transparent-background' />
@@ -66,19 +55,17 @@ export class PDBeViewportControls extends ViewportControls {
                         <ToggleSelectionModeButton />
                     </div>}
                 </div>
-                {this.state.isScreenshotExpanded && <div className='msp-viewport-controls-panel'>
-                    <ControlGroup header='Screenshot / State' title='Click to close.' initialExpanded={true} hideExpander={true} hideOffset={true} onHeaderClick={this.toggleScreenshotExpanded}
-                        topRightIcon={CloseSvg} noTopMargin childrenClassName='msp-viewport-controls-panel-controls'>
-                        <DownloadScreenshotControls close={this.toggleScreenshotExpanded} />
-                    </ControlGroup>
-                </div>}
-                {this.state.isSettingsExpanded && <div className='msp-viewport-controls-panel'>
-                    <ControlGroup header='Settings / Controls Info' title='Click to close.' initialExpanded={true} hideExpander={true} hideOffset={true} onHeaderClick={this.toggleSettingsExpanded}
-                        topRightIcon={CloseSvg} noTopMargin childrenClassName='msp-viewport-controls-panel-controls'>
-                        <SimpleSettingsControl />
-                    </ControlGroup>
-                </div>}
+            }
+            <div className={showPDBeLink ? 'pdbemolstar-viewport-controls-shifted' : 'pdbemolstar-viewport-controls-normal'}>
+                {super.render()}
             </div>
         </>;
     }
+}
+
+function PDBeLogo({ className }: { className?: string }) {
+    return <svg className={className} viewBox='0 0 300 300'>
+        <path className='path-bg' fill='transparent' stroke='#E13D3D' strokeWidth='35' d='M 150 200 L 150 100 A 50 50 0 1 0 100 150 L 200 150 A 50 50 0 1 0 150 100 L 150 200 A 50 50 0 1 0 200 150 L 100 150 A 50 50 0 1 0 150 200 '></path>
+        <path className='path-fg' fill='transparent' stroke='#72B260' strokeWidth='35' d='M 200 150 A 50 50 0 1 0 150 100 L 150 200 A 50 50 0 1 0 200 150 L 100 150 A 50 50 0 1 0 150 200 '></path>
+    </svg>;
 }
